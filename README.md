@@ -1,8 +1,12 @@
-# Produtos notáveis · Matemática em cores
+# Matemática
+
+Aplicações e materiais de Matemática do Professor Luciano Costa.
+
+## Produtos notáveis · Matemática em cores
 
 Visualizador interativo de produtos notáveis para explorar a relação entre álgebra e geometria.
 
-**[Abrir a apresentação](https://lucianocp10.github.io/Matem-tica-/)**
+**[Abrir a apresentação](https://lucianocp10.github.io/Matematica/)**
 
 ## O que você pode explorar
 
