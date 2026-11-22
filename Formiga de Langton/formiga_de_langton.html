@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Formiga de Langton — Laboratório Interativo</title>
+  <style>
+    :root {
+      --bg: #08121f; --panel: #101d2e; --panel2: #14253a; --border: #2a3b52;
+      --text: #eaf1f9; --muted: #a9b8ca; --teal: #51dccb; --blue: #9cb9ff;
+      --orange: #ffac62; --danger: #f18e99; --radius: 15px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    button, select, input { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .52; }
+    .app { min-height: 100vh; display: grid; grid-template-columns: 340px minmax(0,1fr); }
+    .sidebar { padding: 24px 19px; background: var(--panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 19px; }
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .logo { width: 43px; height: 43px; border-radius: 13px; background: linear-gradient(140deg,#45cbb9,#4278af); display:grid; place-items:center; color:#06131c; font-size:25px; font-weight:800; }
+    h1 { font-size: 21px; line-height:1.18; letter-spacing:-.6px; margin:0; }
+    .subtitle { color: var(--muted); font-size: 12px; margin: 5px 0 0; }
+    .section { padding-top: 16px; border-top: 1px solid var(--border); }
+    .section h2 { margin:0 0 11px; font-size: 12px; text-transform: uppercase; color:#d1def0; letter-spacing:1.1px; }
+    .help { font-size: 12px; color: var(--muted); margin: 9px 0 0; }
+    .toolgrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .tool { color:var(--text); background:var(--panel2); border:1px solid var(--border); padding:11px 6px; border-radius:11px; display:flex; gap:7px; justify-content:center; align-items:center; font-weight:650; font-size:13px; }
+    .tool[aria-pressed="true"] { background:#123a43; border-color:var(--teal); color:#affff3; box-shadow:inset 0 0 0 1px rgba(81,220,203,.2); }
+    .swatch { width:13px; height:13px; border:1px solid #8a99ae; border-radius:3px; background:#263b59; flex-shrink:0; }
+    .swatch.white { background:#f9fbfe; }
+    .fieldrow { display:flex; gap:9px; align-items:center; }
+    .fieldrow > * { min-width:0; }
+    .fieldrow select { flex:1; }
+    select { color:var(--text); background:var(--panel2); border:1px solid var(--border); border-radius:10px; padding:11px 9px; width:100%; }
+    select:focus-visible, button:focus-visible, input:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
+    .btn { background:var(--panel2); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:10px 11px; font-weight:650; font-size:13px; }
+    .btn:hover, .tool:hover { border-color:#63819e; }
+    .btn.primary { background:#45cdbb; color:#061a24; border-color:#45cdbb; }
+    .btn.primary:hover { background:#70e8d9; }
+    .btn.wide { width:100%; }
+    .save-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .hint { color:#9fc6db; font-size:12px; margin: 0; }
+    .checkrow { display:flex; gap:9px; align-items:center; font-size:13px; margin:8px 0; color:#d2dfec; cursor:pointer; }
+    .checkrow input { accent-color: var(--teal); width:16px; height:16px; }
+    .rulebox { display:grid; grid-template-columns: 22px minmax(0,1fr); align-items:center; gap:9px; margin-bottom:10px; font-size:12px; color:#ced9e7; }
+    .rulebox strong { color:#fff; }
+    .rulecell { border:1px solid #7d8a9b; width:22px; height:22px; border-radius:4px; background:#fff; }
+    .rulecell.dark { background:#263b59; }
+    .main { min-width:0; display:flex; flex-direction:column; padding:25px; gap:16px; }
+    .top { display:flex; gap:14px; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; }
+    .top h2 { margin:0; font-size:25px; letter-spacing:-.6px; }
+    .top p { margin:5px 0 0; font-size:13px; color:var(--muted); }
+    .status { display:flex; align-items:center; gap:8px; color:#d9e7f3; background:var(--panel); border:1px solid var(--border); border-radius:20px; padding:7px 11px; font-size:12px; white-space:nowrap; }
+    .dot { height:8px; width:8px; border-radius:50%; background:#d9a767; box-shadow:0 0 0 3px rgba(217,167,103,.12); }
+    .status.running .dot { background: var(--teal); box-shadow:0 0 0 3px rgba(81,220,203,.18); }
+    .status.running { border-color:#31665f; }
+    .canvasFrame { background:#eef3fa; border:1px solid #62738d; border-radius:var(--radius); overflow:hidden; position:relative; flex:1 1 auto; min-height:400px; box-shadow: 0 20px 60px rgba(0,0,0,.15); }
+    canvas { width:100%; height:100%; display:block; cursor:crosshair; touch-action:none; }
+    canvas.pan { cursor:grab; }
+    canvas.dragging { cursor:grabbing; }
+    .canvasTools { position:absolute; right:12px; top:12px; display:flex; flex-direction:column; gap:7px; }
+    .iconBtn { width:37px; height:37px; border-radius:10px; border:1px solid #c5cfdf; background:rgba(255,255,255,.95); color:#26394f; font-size:20px; font-weight:650; box-shadow:0 2px 6px rgba(15,35,60,.12); }
+    .iconBtn:hover { background:#e1fbf7; }
+    .coords { position:absolute; bottom:12px; left:12px; background:rgba(255,255,255,.91); padding:6px 11px; font-size:12px; color:#32465e; border:1px solid #dce3ed; border-radius:9px; pointer-events:none; font-variant-numeric:tabular-nums; }
+    .controlPanel { display:grid; grid-template-columns:minmax(265px,1fr) minmax(255px,1fr); gap:16px; }
+    .controlCard { border-radius:var(--radius); background:var(--panel); border:1px solid var(--border); padding:15px; }
+    .controlHeader { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:13px; }
+    .controlHeader strong { font-size:13px; }
+    .controlHeader span { color:var(--muted); font-size:12px; }
+    .controls { display:flex; flex-wrap:wrap; gap:8px; }
+    .controls .btn { flex:1; }
+    .speedbar { display:flex; align-items:center; gap:14px; }
+    input[type="range"] { flex:1; accent-color:var(--teal); cursor:pointer; min-width:60px; }
+    .speedLabel { font-variant-numeric: tabular-nums; font-size:13px; font-weight:700; min-width:103px; text-align:right; }
+    .metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+    .metric { border:1px solid var(--border); background:var(--panel); border-radius:13px; padding:13px 12px; overflow:hidden; }
+    .metric .name { display:block; color:var(--muted); font-size:11px; margin-bottom:5px; white-space:nowrap; }
+    .metric .value { font-size:20px; font-weight:750; letter-spacing:-.6px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+    .instruction { margin:0; color:var(--muted); font-size:12px; }
+    .mobileEditor { display:none; }
+    .mobileEditor .quickRow { display:flex; flex-wrap:wrap; gap:8px; margin-top:9px; align-items:center; }
+    .mobileEditor .quickRow select { flex:1; min-width:0; }
+    .mobileEditor .quickRow .btn { flex:0 0 auto; }
+    .mobileEditor .toolgrid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    .mobileEditor .tool { font-size:12px; padding:9px 4px; }
+
+    .instruction b { color:#e1ebf9; }
+    @media (min-width:1300px) { .main { padding:30px 35px; } .canvasFrame { min-height: 520px; } }
+    @media (max-width:1050px) { .app { grid-template-columns:295px minmax(0,1fr); } .sidebar { padding:19px 14px; } .main { padding:17px; } .controlPanel { grid-template-columns:1fr; gap:9px; } .canvasFrame { min-height:360px; } }
+    @media (max-width:750px) { .mobileEditor { display:block; } .app { display:flex; flex-direction:column; } .sidebar { order:2; border-right:0; border-top:1px solid var(--border); display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; padding:18px; } .brand { grid-column:1/-1; } .section { padding-top:13px; } .main { order:1; padding:14px; } .top h2 { font-size:21px; } .canvasFrame { min-height: min(58vh,450px); flex:auto; } .metrics { gap:6px; } .metric { padding:9px 7px; } .metric .value { font-size:16px; } .metric .name { font-size:10px; } }
+    @media (max-width:450px) { .mobileEditor .toolgrid { grid-template-columns:repeat(2,minmax(0,1fr)); } .sidebar { grid-template-columns:1fr; } .top { align-items:center; } .top p { font-size:12px; } .controlCard { padding:11px; } .controls .btn { padding:9px 5px; font-size:12px; } .canvasFrame { min-height: 47vh; } }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="logo" aria-hidden="true">↱</div><div><h1>Formiga de Langton</h1><p class="subtitle">Laboratório de autômatos celulares</p></div></div>
+    <section class="section">
+      <h2>1. Criar a estrutura inicial</h2>
+      <div class="toolgrid" role="group" aria-label="Ferramentas de edição">
+        <button type="button" class="tool" data-tool="draw" aria-pressed="true"><span class="swatch"></span> Pintar preto</button>
+        <button type="button" class="tool" data-tool="erase" aria-pressed="false"><span class="swatch white"></span> Apagar</button>
+        <button type="button" class="tool" data-tool="ant" aria-pressed="false">🐜 Posicionar</button>
+        <button type="button" class="tool" data-tool="pan" aria-pressed="false">✋ Mover visão</button>
+      </div>
+      <p class="help">Clique ou arraste no tabuleiro para criar seu desenho. Botão direito apaga. Use “Posicionar” para colocar a formiga.</p>
+      <div style="height:11px"></div>
+      <label for="direction" class="hint">Direção inicial da formiga</label>
+      <select id="direction" aria-label="Direção da formiga">
+        <option value="0">↑ Norte (para cima)</option>
+        <option value="1">→ Leste (para a direita)</option>
+        <option value="2">↓ Sul (para baixo)</option>
+        <option value="3">← Oeste (para a esquerda)</option>
+      </select>
+    </section>
+    <section class="section">
+      <h2>Padrões para experimentar</h2>
+      <div class="fieldrow">
+        <select id="pattern" aria-label="Padrão inicial">
+          <option value="empty">Tabuleiro vazio (clássico)</option>
+          <option value="cross">Cruz</option>
+          <option value="checker">Xadrez</option>
+          <option value="ring">Anel</option>
+          <option value="spiral">Espiral</option>
+          <option value="random">Células aleatórias</option>
+        </select>
+        <button type="button" id="applyPattern" class="btn">Aplicar</button>
+      </div>
+      <p class="help">Aplicar um padrão substitui o tabuleiro atual e reinicia a formiga.</p>
+    </section>
+    <section class="section">
+      <h2>Definir e recuperar o começo</h2>
+      <button type="button" id="saveInitial" class="btn wide">◎ Fixar este estado como início</button>
+      <div style="height:8px"></div>
+      <div class="save-row">
+        <button type="button" id="reset" class="btn">↺ Reiniciar</button>
+        <button type="button" id="clear" class="btn">✕ Limpar tudo</button>
+      </div>
+      <p class="help" id="initialHint">O estado inicial é registrado ao iniciar a simulação.</p>
+    </section>
+    <section class="section">
+      <h2>Visualização</h2>
+      <label class="checkrow"><input id="showGrid" type="checkbox" checked> Mostrar linhas da grade</label>
+      <label class="checkrow"><input id="followAnt" type="checkbox" checked> Seguir a formiga automaticamente</label>
+      <button type="button" id="fit" class="btn wide">Enquadrar estrutura</button>
+    </section>
+    <section class="section">
+      <h2>Salvar / abrir estrutura</h2>
+      <div class="save-row">
+        <button type="button" id="export" class="btn">↓ Exportar JSON</button>
+        <button type="button" id="import" class="btn">↑ Abrir JSON</button>
+      </div>
+      <input type="file" id="fileInput" accept=".json,application/json" hidden>
+      <p class="help">Permite continuar depois, com as células, a posição da formiga e o número de passos.</p>
+    </section>
+    <section class="section">
+      <h2>Regras clássicas</h2>
+      <div class="rulebox"><span class="rulecell"></span><span><strong>Branco:</strong> vira 90° à direita, pinta de preto e avança uma casa.</span></div>
+      <div class="rulebox"><span class="rulecell dark"></span><span><strong>Preto:</strong> vira 90° à esquerda, pinta de branco e avança uma casa.</span></div>
+      <p class="help">O tabuleiro é matematicamente ilimitado: apenas as células pretas são guardadas. Todas as outras são brancas.</p>
+    </section>
+  </aside>
+  <main class="main">
+    <header class="top">
+      <div><h2>Do simples ao complexo</h2><p>Desenhe as condições iniciais e observe as estruturas emergirem das mesmas duas regras.</p></div>
+      <div id="status" class="status" role="status" aria-live="polite"><span class="dot"></span><span id="statusText">Pronto para editar</span></div>
+    </header>
+    <section class="metrics" aria-label="Indicadores da simulação">
+      <div class="metric"><span class="name">Passos executados</span><span id="steps" class="value">0</span></div>
+      <div class="metric"><span class="name">Células pretas</span><span id="blackCount" class="value">0</span></div>
+      <div class="metric"><span class="name">Posição (x, y)</span><span id="position" class="value">0, 0</span></div>
+      <div class="metric"><span class="name">Direção atual</span><span id="heading" class="value">Norte ↑</span></div>
+    </section>
+    <section class="controlCard mobileEditor" aria-label="Edição rápida do tabuleiro">
+      <div class="controlHeader"><strong>Editar estrutura inicial</strong><span>Toque e arraste no tabuleiro</span></div>
+      <div class="toolgrid" role="group" aria-label="Ferramentas rápidas">
+        <button type="button" class="tool" data-tool="draw" aria-pressed="true"><span class="swatch"></span> Pintar</button>
+        <button type="button" class="tool" data-tool="erase" aria-pressed="false"><span class="swatch white"></span> Apagar</button>
+        <button type="button" class="tool" data-tool="ant" aria-pressed="false">🐜 Formiga</button>
+        <button type="button" class="tool" data-tool="pan" aria-pressed="false">✋ Mover</button>
+      </div>
+      <div class="quickRow">
+        <select id="mobileDirection" aria-label="Orientação inicial da formiga">
+          <option value="0">↑ Norte</option><option value="1">→ Leste</option><option value="2">↓ Sul</option><option value="3">← Oeste</option>
+        </select>
+        <select id="mobilePattern" aria-label="Escolher padrão inicial">
+          <option value="empty">Vazio</option><option value="cross">Cruz</option><option value="checker">Xadrez</option><option value="ring">Anel</option><option value="spiral">Espiral</option><option value="random">Aleatório</option>
+        </select>
+        <button type="button" class="btn" id="mobileApply">Aplicar</button>
+      </div>
+    </section>
+    <section class="canvasFrame" id="frame" aria-label="Tabuleiro infinito da formiga de Langton">
+      <canvas id="world" aria-label="Tabuleiro interativo: pinte células ou posicione a formiga"></canvas>
+      <div class="canvasTools" aria-label="Zoom e centralização">
+        <button type="button" class="iconBtn" id="zoomIn" title="Aumentar zoom" aria-label="Aumentar zoom">+</button>
+        <button type="button" class="iconBtn" id="zoomOut" title="Diminuir zoom" aria-label="Diminuir zoom">−</button>
+        <button type="button" class="iconBtn" id="center" title="Centralizar na formiga" aria-label="Centralizar na formiga">⌖</button>
+      </div>
+      <div id="coords" class="coords">Passe o cursor sobre o tabuleiro</div>
+    </section>
+    <section class="controlPanel" aria-label="Controles da simulação">
+      <div class="controlCard">
+        <div class="controlHeader"><strong>Execução</strong><span>Tecla espaço: iniciar/pausar</span></div>
+        <div class="controls">
+          <button type="button" id="play" class="btn primary">▶ Iniciar</button>
+          <button type="button" id="step" class="btn">+1 passo</button>
+          <button type="button" id="step100" class="btn">+100 passos</button>
+        </div>
+      </div>
+      <div class="controlCard">
+        <div class="controlHeader"><strong>Velocidade</strong><span>Escala logarítmica</span></div>
+        <div class="speedbar"><input type="range" id="speed" min="0" max="100" value="42" aria-label="Passos por segundo"><span id="speedLabel" class="speedLabel">126 passos/s</span></div>
+        <p class="help">A velocidade máxima depende do desempenho do dispositivo.</p>
+      </div>
+    </section>
+    <p class="instruction"><b>Dica:</b> experimente o tabuleiro vazio por milhares de passos para ver surgir a “rodovia” de Langton. Role a roda do mouse para dar zoom; arraste no modo <b>Mover visão</b> ou segurando Shift. O botão <b>Reiniciar</b> restaura a última condição inicial.</p>
+  </main>
+</div>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const canvas = $('world');
+  const frame = $('frame');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  if (!ctx) { alert('Este navegador não oferece suporte ao Canvas 2D.'); return; }
+
+  // Coordenadas inteiras representam células. A grade não tem bordas.
+  // Apenas as células pretas são armazenadas; todo o resto é branco.
+  let black = new Set();
+  let ant = { x: 0, y: 0, dir: 0 }; // 0=N, 1=L, 2=S, 3=O
+  let steps = 0;
+  let initial = null;
+  let running = false;
+  let tool = 'draw';
+  let showGrid = true;
+  let follow = true;
+  let cellSize = 17;
+  let camera = { x: 0, y: 0 };
+  let width = 1, height = 1;
+  let drawing = false, dragging = false, lastCell = null, lastPointer = null;
+  let hoverCell = null, shiftHeld = false;
+  let lastFrame = null, accumulator = 0, lastRender = 0;
+  const directions = ['Norte ↑','Leste →','Sul ↓','Oeste ←'];
+  const dx = [0, 1, 0, -1], dy = [-1, 0, 1, 0];
+  const key = (x,y) => `${x},${y}`;
+  const fmt = n => n.toLocaleString('pt-BR');
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+
+  function saveBeginning(message = 'Condição inicial registrada.') {
+    initial = { black: new Set(black), ant: {...ant} };
+    $('initialHint').textContent = message;
+  }
+
+  function updateUI() {
+    $('steps').textContent = fmt(steps);
+    $('blackCount').textContent = fmt(black.size);
+    $('position').textContent = `${fmt(ant.x)}, ${fmt(ant.y)}`;
+    $('heading').textContent = directions[ant.dir];
+    $('direction').value = String(ant.dir);
+    $('mobileDirection').value = String(ant.dir);
+    $('status').classList.toggle('running', running);
+    $('statusText').textContent = running ? 'Simulando' : steps ? 'Pausado — edite ou continue' : 'Pronto para editar';
+    $('play').textContent = running ? '⏸ Pausar' : '▶ Iniciar';
+  }
+
+  function stop() { running = false; accumulator = 0; lastFrame = null; updateUI(); }
+  function progress(count) {
+    for (let i = 0; i < count; i++) {
+      const k = key(ant.x, ant.y);
+      if (black.has(k)) {
+        ant.dir = (ant.dir + 3) & 3;
+        black.delete(k);
+      } else {
+        ant.dir = (ant.dir + 1) & 3;
+        black.add(k);
+      }
+      ant.x += dx[ant.dir];
+      ant.y += dy[ant.dir];
+      steps++;
+    }
+    if (follow) { camera.x = ant.x; camera.y = ant.y; }
+  }
+
+  function setRunning(next) {
+    if (next && steps === 0) saveBeginning('Condição inicial guardada. Use “Reiniciar” para voltar a ela.');
+    running = next;
+    lastFrame = null;
+    accumulator = 0;
+    updateUI();
+  }
+
+  function stepManually(n) {
+    if (running) stop();
+    if (steps === 0) saveBeginning('Condição inicial guardada. Use “Reiniciar” para voltar a ela.');
+    progress(n);
+    updateUI(); draw();
+  }
+
+  function reset() {
+    stop();
+    if (!initial) saveBeginning();
+    black = new Set(initial.black);
+    ant = {...initial.ant}; steps = 0;
+    if (follow) { camera.x = ant.x; camera.y = ant.y; }
+    updateUI(); draw();
+  }
+
+  function clear() {
+    stop(); black.clear(); ant = { x:0, y:0, dir:0 }; steps = 0;
+    camera = {x:0,y:0};
+    saveBeginning('Novo tabuleiro vazio. Desenhe antes de iniciar.');
+    updateUI(); draw();
+  }
+
+  function applyPattern() {
+    stop(); black.clear(); ant = {x:0,y:0,dir:0}; steps = 0;
+    const name = $('pattern').value;
+    if (name === 'cross') {
+      for (let a=-13; a<=13; a++) { black.add(key(a,0)); black.add(key(0,a)); }
+    } else if (name === 'checker') {
+      for (let y=-13; y<=13; y++) for (let x=-13; x<=13; x++) if ((x+y)%2===0) black.add(key(x,y));
+    } else if (name === 'ring') {
+      for (let y=-14; y<=14; y++) for (let x=-14; x<=14; x++) {
+        const r = Math.hypot(x,y);
+        if (r>=10 && r<11.15) black.add(key(x,y));
+      }
+    } else if (name === 'spiral') {
+      let x=0, y=0, d=1;
+      black.add(key(x,y));
+      for(let segment=0; segment<16; segment++) {
+        const length = 2 + 2*Math.floor(segment/2);
+        for(let i=0; i<length; i++) {
+          x+=dx[d]; y+=dy[d]; black.add(key(x,y));
+        }
+        d=(d+1)&3;
+      }
+    } else if (name === 'random') {
+      for (let y=-17; y<=17; y++) for (let x=-17; x<=17; x++) if (Math.random()<.30) black.add(key(x,y));
+    }
+    camera = {x:0,y:0};
+    saveBeginning(`Padrão inicial “${$('pattern').selectedOptions[0].textContent}” registrado.`);
+    updateUI(); draw();
+  }
+
+  function resize() {
+    const rect = frame.getBoundingClientRect();
+    width = Math.max(1, rect.width); height = Math.max(1, rect.height);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(width*dpr);
+    canvas.height = Math.round(height*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    draw();
+  }
+
+  function screenToWorld(sx,sy) {
+    return {
+      x: Math.floor((sx-width/2)/cellSize+camera.x+.5),
+      y: Math.floor((sy-height/2)/cellSize+camera.y+.5)
+    };
+  }
+
+  function screenPos(x,y) {
+    return { x: width/2+(x-camera.x-.5)*cellSize, y: height/2+(y-camera.y-.5)*cellSize };
+  }
+
+  function draw() {
+    ctx.fillStyle='#f7f9fe';
+    ctx.fillRect(0,0,width,height);
+    const minX = Math.floor(camera.x - width/(2*cellSize))-1;
+    const maxX = Math.ceil(camera.x + width/(2*cellSize))+1;
+    const minY = Math.floor(camera.y - height/(2*cellSize))-1;
+    const maxY = Math.ceil(camera.y + height/(2*cellSize))+1;
+    ctx.fillStyle='#263c59';
+    for(let y=minY; y<=maxY; y++) for(let x=minX; x<=maxX; x++) {
+      if(black.has(key(x,y))) {
+        const p=screenPos(x,y);
+        ctx.fillRect(Math.floor(p.x), Math.floor(p.y), Math.ceil(cellSize)+.2, Math.ceil(cellSize)+.2);
+      }
+    }
+    if (showGrid && cellSize>=8) {
+      ctx.strokeStyle=cellSize>=15?'rgba(74,105,146,.20)':'rgba(74,105,146,.12)';
+      ctx.lineWidth=1;
+      ctx.beginPath();
+      for(let x=minX; x<=maxX+1; x++) {
+        const sx=Math.round(width/2+(x-camera.x-.5)*cellSize)+.5;
+        ctx.moveTo(sx,0); ctx.lineTo(sx,height);
+      }
+      for(let y=minY; y<=maxY+1; y++) {
+        const sy=Math.round(height/2+(y-camera.y-.5)*cellSize)+.5;
+        ctx.moveTo(0,sy);ctx.lineTo(width,sy);
+      }
+      ctx.stroke();
+    }
+    if (hoverCell && !drawing && !dragging && tool!=='pan') {
+      const p=screenPos(hoverCell.x,hoverCell.y);
+      ctx.fillStyle='rgba(0,176,160,.20)';ctx.fillRect(p.x,p.y,cellSize,cellSize);
+      ctx.strokeStyle='#14ae9b';ctx.lineWidth=1.5;ctx.strokeRect(p.x+.5,p.y+.5,cellSize-1,cellSize-1);
+    }
+    const cx=width/2+(ant.x-camera.x)*cellSize;
+    const cy=height/2+(ant.y-camera.y)*cellSize;
+    if (cx>-cellSize && cx<width+cellSize && cy>-cellSize && cy<height+cellSize) {
+      const s=Math.max(4,Math.min(13,cellSize*.46));
+      ctx.save();ctx.translate(cx,cy);ctx.rotate(ant.dir*Math.PI/2);
+      ctx.shadowColor='rgba(98,45,12,.65)';ctx.shadowBlur=7;
+      ctx.beginPath();ctx.moveTo(0,-s);ctx.lineTo(s*.77,s*.72);ctx.lineTo(0,s*.40);ctx.lineTo(-s*.77,s*.72);ctx.closePath();
+      ctx.fillStyle='#ff8a35';ctx.fill();ctx.lineWidth=Math.max(1,cellSize*.085);ctx.strokeStyle='#fff';ctx.stroke();
+      ctx.restore();
+      ctx.beginPath();ctx.arc(cx,cy,Math.max(2,s*.27),0,Math.PI*2);ctx.fillStyle='#823b17';ctx.fill();
+    }
+  }
+
+  function zoom(factor,sx=width/2,sy=height/2) {
+    const next=clamp(cellSize*factor,4,64);
+    camera.x+=(sx-width/2)*(1/cellSize-1/next);
+    camera.y+=(sy-height/2)*(1/cellSize-1/next);
+    cellSize=next;
+    draw();
+  }
+
+  function paintLine(a,b,mode) {
+    let x=a.x,y=a.y; const tx=b.x,ty=b.y;
+    const ax=Math.abs(tx-x), ay=Math.abs(ty-y);
+    const stepx=x<tx?1:-1, stepy=y<ty?1:-1;
+    let err=ax-ay;
+    while(true) {
+      const k=key(x,y);
+      if(mode==='erase') black.delete(k); else black.add(k);
+      if(x===tx && y===ty) break;
+      const e2=2*err;
+      if(e2>-ay) { err-=ay; x+=stepx; }
+      if(e2<ax) { err+=ax; y+=stepy; }
+    }
+  }
+
+  function mouseLocation(e) {
+    const r=canvas.getBoundingClientRect();
+    return {sx:e.clientX-r.left, sy:e.clientY-r.top};
+  }
+
+  canvas.addEventListener('pointerdown',e=>{
+    if (e.button!==0 && e.button!==1 && e.button!==2) return;
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    const p=mouseLocation(e);
+    lastPointer={...p};
+    if(tool==='pan' || e.shiftKey || shiftHeld || e.button===1) {
+      dragging=true; $('followAnt').checked=false; follow=false;
+      canvas.classList.add('dragging'); return;
+    }
+    if (running) stop();
+    const c=screenToWorld(p.sx,p.sy);
+    if(tool==='ant' && e.button!==2) {
+      ant.x=c.x; ant.y=c.y; ant.dir=Number($('direction').value);
+      if (follow) { camera.x=ant.x; camera.y=ant.y; }
+      updateUI(); draw(); return;
+    }
+    drawing=true; lastCell=c;
+    paintLine(c,c,e.button===2?'erase':tool==='erase'?'erase':'draw');
+    updateUI(); draw();
+  });
+
+  canvas.addEventListener('pointermove',e=>{
+    const p=mouseLocation(e);
+    if(dragging && lastPointer) {
+      camera.x-=(p.sx-lastPointer.sx)/cellSize;
+      camera.y-=(p.sy-lastPointer.sy)/cellSize;
+      lastPointer={...p};draw();return;
+    }
+    const c=screenToWorld(p.sx,p.sy);
+    hoverCell=c;
+    $('coords').textContent=`Célula sob o cursor: (${fmt(c.x)}, ${fmt(c.y)})`;
+    if(drawing && lastCell) {
+      paintLine(lastCell,c,e.buttons===2?'erase':tool==='erase'?'erase':'draw');
+      lastCell=c; updateUI();
+    }
+    draw();
+  });
+  function finishPointer(){drawing=false;dragging=false;lastPointer=null;lastCell=null;canvas.classList.remove('dragging');draw();}
+  canvas.addEventListener('pointerup',finishPointer);
+  canvas.addEventListener('pointercancel',finishPointer);
+  canvas.addEventListener('pointerleave',()=>{hoverCell=null;if(!drawing&&!dragging){$('coords').textContent='Passe o cursor sobre o tabuleiro';draw();}});
+  canvas.addEventListener('contextmenu',e=>e.preventDefault());
+  canvas.addEventListener('wheel',e=>{e.preventDefault();const p=mouseLocation(e);zoom(e.deltaY<0?1.12:1/1.12,p.sx,p.sy);},{passive:false});
+
+  document.querySelectorAll('[data-tool]').forEach(btn=>btn.addEventListener('click',()=>{
+    tool=btn.dataset.tool;
+    document.querySelectorAll('[data-tool]').forEach(other=>other.setAttribute('aria-pressed',String(other===btn)));
+    canvas.classList.toggle('pan',tool==='pan');
+    draw();
+  }));
+  $('direction').addEventListener('change',e=>{if(running) stop();ant.dir=Number(e.target.value);updateUI();draw();});
+  $('mobileDirection').addEventListener('change',e=>{ $('direction').value=e.target.value; $('direction').dispatchEvent(new Event('change')); });
+  $('mobilePattern').addEventListener('change',e=>{ $('pattern').value=e.target.value; });
+  $('pattern').addEventListener('change',e=>{ $('mobilePattern').value=e.target.value; });
+  $('mobileApply').addEventListener('click',applyPattern);
+  $('applyPattern').addEventListener('click',applyPattern);
+  $('saveInitial').addEventListener('click',()=>{stop();steps=0;saveBeginning('Condição inicial fixada neste momento.');updateUI();draw();});
+  $('reset').addEventListener('click',reset);
+  $('clear').addEventListener('click',clear);
+  $('showGrid').addEventListener('change',e=>{showGrid=e.target.checked;draw();});
+  $('followAnt').addEventListener('change',e=>{follow=e.target.checked;if(follow){camera={x:ant.x,y:ant.y};draw();}});
+  $('zoomIn').addEventListener('click',()=>zoom(1.25));
+  $('zoomOut').addEventListener('click',()=>zoom(.8));
+  $('center').addEventListener('click',()=>{camera={x:ant.x,y:ant.y};follow=true;$('followAnt').checked=true;draw();});
+  $('fit').addEventListener('click',()=>{
+    let minx=ant.x,maxx=ant.x,miny=ant.y,maxy=ant.y;
+    for(const k of black){const comma=k.indexOf(',');const x=Number(k.slice(0,comma)),y=Number(k.slice(comma+1));minx=Math.min(minx,x);maxx=Math.max(maxx,x);miny=Math.min(miny,y);maxy=Math.max(maxy,y);}
+    camera={x:(minx+maxx)/2,y:(miny+maxy)/2};
+    cellSize=clamp(Math.min(width/(maxx-minx+7),height/(maxy-miny+7)),4,64);
+    follow=false;$('followAnt').checked=false;draw();
+  });
+  $('play').addEventListener('click',()=>setRunning(!running));
+  $('step').addEventListener('click',()=>stepManually(1));
+  $('step100').addEventListener('click',()=>stepManually(100));
+
+  function stepsPerSecond() { return Math.round(Math.pow(10,Number($('speed').value)/20)); }
+  function speedChanged(){const n=stepsPerSecond();$('speedLabel').textContent=`${fmt(n)} passos/s`;}
+  $('speed').addEventListener('input',speedChanged);
+  speedChanged();
+
+  $('export').addEventListener('click',()=>{
+    const documentData={type:'formiga-langton',version:1,blackCells:[...black].map(k=>k.split(',').map(Number)),ant:{...ant},steps,initial:initial?{blackCells:[...initial.black].map(k=>k.split(',').map(Number)),ant:initial.ant}:null};
+    const blob=new Blob([JSON.stringify(documentData,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download='formiga-langton-estrutura.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
+  $('import').addEventListener('click',()=>$('fileInput').click());
+  $('fileInput').addEventListener('change',async e=>{
+    const file=e.target.files?.[0]; if(!file)return;
+    try{
+      const data=JSON.parse(await file.text());
+      if(data.type!=='formiga-langton'||!Array.isArray(data.blackCells)||data.blackCells.length>2000000) throw Error('Formato de arquivo não reconhecido ou muito grande.');
+      const asCellSet=arr=>new Set(arr.map(pair=>{
+        if(!Array.isArray(pair)||pair.length!==2||!pair.every(n=>Number.isSafeInteger(n)))throw Error('Coordenadas inválidas.');
+        return key(pair[0],pair[1]);
+      }));
+      const validAnt=a=>{if(!a||![a.x,a.y,a.dir].every(Number.isSafeInteger)||a.dir<0||a.dir>3)throw Error('Posição ou direção inválida.');return{x:a.x,y:a.y,dir:a.dir};};
+      const nextBlack=asCellSet(data.blackCells);
+      const nextAnt=validAnt(data.ant);
+      const nextSteps=(Number.isSafeInteger(data.steps)&&data.steps>=0)?data.steps:0;
+      const nextInitial=data.initial?{black:asCellSet(data.initial.blackCells),ant:validAnt(data.initial.ant)}:{black:new Set(nextBlack),ant:{...nextAnt}};
+      stop();black=nextBlack;ant=nextAnt;steps=nextSteps;initial=nextInitial;
+      camera={x:ant.x,y:ant.y};
+      $('initialHint').textContent='Estrutura importada. “Reiniciar” restaura o início salvo no arquivo.';
+      updateUI();draw();
+    }catch(err){alert(`Não foi possível abrir o arquivo: ${err.message}`);}finally{e.target.value='';}
+  });
+
+  document.addEventListener('keydown',e=>{
+    const tag=e.target?.tagName;
+    if(['INPUT','SELECT','TEXTAREA','BUTTON'].includes(tag))return;
+    if(e.code==='Space'){e.preventDefault();if(!e.repeat)setRunning(!running);}
+    if(e.key==='Shift')shiftHeld=true;
+    if(e.key==='.' && !e.repeat)stepManually(1);
+    const names=['draw','erase','ant','pan'];
+    if(['1','2','3','4'].includes(e.key))document.querySelector(`[data-tool="${names[Number(e.key)-1]}"]`).click();
+  });
+  document.addEventListener('keyup',e=>{if(e.key==='Shift')shiftHeld=false;});
+  window.addEventListener('blur',()=>{shiftHeld=false;});
+
+  function tick(timestamp){
+    if(running) {
+      if(lastFrame!==null) {
+        const dt=Math.min((timestamp-lastFrame)/1000,.1);
+        accumulator+=dt*stepsPerSecond();
+        const goal=Math.min(Math.floor(accumulator),25000);
+        if(goal>0){
+          const start=performance.now(); let n=0;
+          while(n<goal) {
+            const batch=Math.min(1000,goal-n);
+            progress(batch); n+=batch;
+            if(performance.now()-start>11)break;
+          }
+          accumulator-=n;
+          updateUI();
+        }
+      }
+      lastFrame=timestamp;
+      if(timestamp-lastRender>=26){draw();lastRender=timestamp;}
+    } else {lastFrame=null;}
+    requestAnimationFrame(tick);
+  }
+  saveBeginning('Tabuleiro vazio salvo. Desenhe sua estrutura e clique em “Iniciar”.');
+  updateUI();
+  if(window.ResizeObserver){new ResizeObserver(resize).observe(frame);}else{window.addEventListener('resize',resize);}
+  resize();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
