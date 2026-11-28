@@ -1,32 +1,35 @@
-# Matemática
+# Matemática · Prof. Luciano Costa
 
-Aplicações e materiais de Matemática do Professor Luciano Costa.
+Aplicações visuais e materiais didáticos de Matemática para explorar e aprender.
 
-## Produtos notáveis · Matemática em cores
+**[Acessar o portal online](https://lucianocp10.github.io/Matematica/)**
 
-Visualizador interativo de produtos notáveis para explorar a relação entre álgebra e geometria.
+## Projetos
 
-**[Abrir a apresentação](https://lucianocp10.github.io/Matematica/)**
+| Projeto | Tema | Acesso direto |
+| --- | --- | --- |
+| Produtos Notáveis · Matemática em Cores | Álgebra e Geometria | [Abrir Produtos Notáveis](https://lucianocp10.github.io/Matematica/produtos-notaveis/) |
+| Formiga de Langton | Autômatos Celulares | [Abrir Formiga de Langton](https://lucianocp10.github.io/Matematica/formiga-de-langton/formiga_de_langton.html) |
 
-## O que você pode explorar
+Na primeira aplicação, varie as medidas e explore geometricamente o quadrado da soma, o quadrado da diferença e o produto da soma pela diferença. Na segunda, experimente regras simples e observe padrões emergentes.
 
-- Quadrado da soma: (a + b)² = a² + 2ab + b².
-- Quadrado da diferença: (a − b)² = a² − 2ab + b².
-- Produto da soma pela diferença: (a + b)(a − b) = a² − b².
+## Estrutura
 
-Arraste os controles de **a** e **b** para atualizar as figuras e os cálculos.
-As cores, legendas e explicações ajudam a relacionar cada região com sua área.
-As figuras se adaptam à tela sem perder suas proporções.
+```text
+Matematica/
+├── index.html                         # portal inicial
+├── README.md
+├── .gitignore
+├── produtos-notaveis/
+│   ├── index.html
+│   ├── style.css
+│   └── script.js
+└── formiga-de-langton/
+    └── formiga_de_langton.html          # arquivo principal
+```
 
-Para as construções com a diferença a − b, use **a > b**. Quando a = b,
-a área é zero. Para a < b, o cálculo continua aparecendo, com uma explicação
-sobre o limite da construção geométrica.
+## Executar localmente
 
-Use **Reiniciar exemplo** para voltar ao quadrado da soma, com a = 5 e b = 3.
-O botão **Tela cheia** aparece nos navegadores que oferecem esse recurso.
+Baixe ou clone o repositório e abra o arquivo `index.html` da raiz no navegador, com JavaScript habilitado. Nenhuma instalação ou conexão à internet é necessária para usar os projetos. Ao abrir diretamente o portal como arquivo, use **Abrir arquivo local** no card de Produtos Notáveis; o botão de Formiga de Langton abre seu arquivo diretamente. Preserve a estrutura das pastas ao copiar os arquivos.
 
-## Executar
-
-Abra o arquivo `index.html` em um navegador, mantendo `style.css` e
-`script.js` na mesma pasta. A aplicação funciona sem serviços externos
-ou instalação de dependências.
+Opcionalmente, se já tiver Python instalado, execute `python -m http.server` na pasta do repositório e acesse `http://localhost:8000/`. Nesse caso, os botões principais funcionam como no GitHub Pages.
