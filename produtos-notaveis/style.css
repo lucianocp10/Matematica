@@ -152,3 +152,56 @@ footer span { color: var(--blue); }
     @keyframes reveal { from { opacity: .4; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Interactive algebra–geometry controls */
+.portal-link { display: inline-block; margin: 0 0 18px; color: #e1e7ff; font-size: 13px; font-weight: 700; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.portal-link:hover { color: white; }
+.portal-link:focus-visible { outline: 3px solid var(--yellow); outline-offset: 4px; }
+.presets { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; margin: -5px 0 22px; padding: 13px 18px; }
+.presets > strong { color: var(--muted); font-size: 10px; letter-spacing: .12em; }
+.preset-list, .step-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.preset { min-height: 42px; padding: 8px 12px; border: 1px solid #cfd9f4; border-radius: 10px; background: #f5f7ff; color: #243e91; font-size: 13px; font-weight: 700; }
+.preset:hover, .preset[aria-pressed="true"] { border-color: var(--blue); background: #e5ecff; }
+.formula-term { display: inline-block; margin: 0; padding: 2px 5px; border: 2px solid transparent; border-radius: 7px; background: transparent; font: inherit; letter-spacing: inherit; line-height: inherit; vertical-align: baseline; transition: opacity .18s, background .18s, border-color .18s; }
+.formula-term:hover, .formula-term:focus-visible, .formula-term.is-highlighted { background: #fff; border-color: currentColor; }
+.has-highlight .formula-term:not(.is-highlighted) { opacity: .3; }
+.highlight-description { min-height: 2.5em; margin: 12px 0; color: #263e80; font-size: 14px; font-weight: 700; line-height: 1.5; }
+.learning-controls { display: grid; gap: 10px; margin: 12px 0; }
+.learning-controls:empty { display: none; }
+.button-learning { color: #254398; background: #edf2ff; border-color: #cedafa; min-height: 44px; }
+.button-learning:hover { background: #dce7ff; }
+.button-learning[aria-pressed="true"] { color: white; background: #2556bd; border-color: #2556bd; }
+.button-learning:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.comparison { display: grid; gap: 5px; padding: 15px 18px; border: 1px solid #f1d175; border-radius: 12px; background: #fff9df; color: #42371b; line-height: 1.5; font-size: 15px; }
+.comparison strong { color: #735000; }
+.step-caption { margin: 0; padding: 10px 13px; border-radius: 10px; background: #f3f6ff; color: #344a7b; font-size: 14px; font-weight: 650; line-height: 1.5; }
+.region { cursor: pointer; transition: opacity .2s; }
+.region:focus-visible { outline: none; }
+.region:focus-visible .area-shape, .region:focus-visible .removed-band, .region:focus-visible .overlap-square { stroke: #2556ed; stroke-width: 5px; }
+.has-highlight .region:not(.is-highlighted) { opacity: .2; }
+.region.is-highlighted .area-shape, .region.is-highlighted .removed-band, .region.is-highlighted .overlap-square { stroke: #122255; stroke-opacity: 1; stroke-width: 4px; }
+.figure-outline, .dimension, .dimension-label, .cut-cross { pointer-events: none; }
+.figure-outline { vector-effect: non-scaling-stroke; }
+.difference-result { fill: var(--yellow); pointer-events: none; }
+.removed-band { fill: #e75a51; fill-opacity: .4; stroke: #a6322b; stroke-width: 2; stroke-dasharray: 7 5; }
+.overlap-square { fill: #8156ed; fill-opacity: .55; stroke: #6938c8; stroke-width: 3; }
+.overlap-square.corrected { fill: var(--violet); fill-opacity: .7; stroke-width: 4; }
+.cut-cross { fill: none; stroke: #a64a73; stroke-width: 2; }
+.moving-piece { transform: translate(var(--start-x), var(--start-y)) rotate(0deg); transition: transform 1.35s ease-in-out; }
+.moving-piece.is-moved { transform: translate(var(--end-x), var(--end-y)) rotate(90deg); }
+.cut-corner { transition: opacity .45s ease; }
+.cut-corner.is-moved { opacity: .18; }
+.show-missing .region[data-term="ab"] .area-shape { stroke: #123864; stroke-width: 5px; stroke-dasharray: 8 4; }
+@media (prefers-reduced-motion: no-preference) {
+    .show-missing .region[data-term="ab"] .area-shape { animation: missing-pulse 1.6s ease-in-out infinite; }
+    @keyframes missing-pulse { 50% { stroke-width: 8px; stroke: #2556ed; } }
+}
+@media (max-width: 480px) {
+    .presets { margin-bottom: 17px; padding: 12px; }
+    .preset { font-size: 12px; }
+    .highlight-description, .step-caption { font-size: 13px; }
+    .comparison { font-size: 14px; }
+}
+
+.difference-layers.is-inactive { visibility: hidden; }
+.show-step-layers .difference-layers.is-inactive { visibility: visible; }

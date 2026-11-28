@@ -6,13 +6,14 @@
     <meta name="theme-color" content="#15204d">
     <meta name="description" content="Explore os produtos notáveis com figuras geométricas coloridas, valores interativos e explicações passo a passo.">
     <title>Produtos Notáveis · Matemática em cores</title>
-    <link rel="stylesheet" href="style.css?v=20261023-colors">
-    <script src="script.js?v=20261023-colors" defer></script>
+    <link rel="stylesheet" href="style.css?v=20261128-interativo">
+    <script src="script.js?v=20261128-interativo" defer></script>
 </head>
 <body>
     <div class="app-shell">
         <header class="hero">
             <div class="hero-copy">
+                <a class="portal-link" href="../index.html">← Voltar ao portal</a>
                 <p class="eyebrow"><span class="brand-mark" aria-hidden="true">▦</span> MATEMÁTICA EM CORES</p>
                 <h1>Produtos <span>notáveis.</span></h1>
                 <p class="hero-subtitle">Explore as áreas. Entenda as fórmulas.</p>
@@ -38,6 +39,9 @@
                     <span class="product-card"><span class="card-number">03</span><span><strong>Soma pela diferença</strong><span class="card-formula">(a + b)(a − b)</span></span><span class="selection-mark" aria-hidden="true">✓</span></span>
                 </label>
             </fieldset>
+            <section class="presets panel" aria-label="Exemplos rápidos de cálculo mental">
+                <strong>EXEMPLOS RÁPIDOS</strong><div id="preset-list" class="preset-list"></div>
+            </section>
             <div class="workspace">
                 <aside class="control-panel panel" aria-labelledby="controls-title">
                     <p class="section-label">EXPERIMENTE</p>
@@ -45,21 +49,23 @@
                     <p class="muted">Arraste e observe a figura se transformar.</p>
                     <div class="slider-card slider-a">
                         <div class="slider-heading"><label for="val-a">Medida <strong>a</strong></label><output id="a-display" for="val-a">5</output></div>
-                        <input type="range" id="val-a" min="1" max="10" value="5" step="0.5" aria-describedby="range-hint">
-                        <div class="range-bounds" aria-hidden="true"><span>1</span><span>10</span></div>
+                        <input type="range" id="val-a" min="1" max="50" value="5" step="0.5" aria-describedby="range-hint">
+                        <div class="range-bounds" aria-hidden="true"><span>1</span><span>50</span></div>
                     </div>
                     <div class="slider-card slider-b">
                         <div class="slider-heading"><label for="val-b">Medida <strong>b</strong></label><output id="b-display" for="val-b">3</output></div>
-                        <input type="range" id="val-b" min="1" max="10" value="3" step="0.5" aria-describedby="range-hint">
-                        <div class="range-bounds" aria-hidden="true"><span>1</span><span>10</span></div>
+                        <input type="range" id="val-b" min="1" max="50" value="3" step="0.5" aria-describedby="range-hint">
+                        <div class="range-bounds" aria-hidden="true"><span>1</span><span>50</span></div>
                     </div>
-                    <p id="range-hint" class="range-hint">Valores de 1 a 10, em passos de 0,5.</p>
+                    <p id="range-hint" class="range-hint">Valores de 1 a 50, em passos de 0,5.</p>
                     <button type="button" id="reset-button" class="button button-reset"><span aria-hidden="true">↺</span> Reiniciar exemplo</button>
                     <div class="tip"><span aria-hidden="true">✦</span><p id="explore-tip">Por que aparecem dois retângulos de área a · b?</p></div>
                 </aside>
                 <section class="visual-panel panel" aria-labelledby="visual-title">
                     <div class="panel-heading"><div><p class="section-label">VEJA A GEOMETRIA</p><h2 id="visual-title">Quadrado da soma</h2></div><span class="area-badge">ÁREAS</span></div>
                     <div class="formula-display" id="formula-display" aria-live="polite" aria-atomic="true"></div>
+                    <p id="highlight-description" class="highlight-description" aria-live="polite">Passe o mouse, toque ou use o teclado para relacionar fórmula e figura.</p>
+                    <div id="learning-controls" class="learning-controls"></div>
                     <p class="notice" id="geometry-notice" role="status" hidden></p>
                     <div class="visualization-container" id="visualization"></div>
                     <ul class="legend" id="legend" aria-label="Legenda das áreas"></ul>
